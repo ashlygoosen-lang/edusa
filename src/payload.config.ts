@@ -8,6 +8,13 @@ import { Media } from './collections/Media'
 import { Folders } from './collections/Folders'
 import { Tags } from './collections/Tags'
 import { ApprovedMaterials } from './collections/ApprovedMaterials'
+import { Users } from './collections/Users'
+import { Institutions } from './collections/Institutions'
+import { Subjects } from './collections/Subjects'
+import { Topics } from './collections/Topics'
+import { Enrolments } from './collections/Enrolments'
+import { GuardianLinks } from './collections/GuardianLinks'
+import { Submissions } from './collections/Submissions'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -31,7 +38,20 @@ export default buildFigmaConfig({
     fallbackLanguage: 'en',
     supportedLanguages: { 'en': adminLanguage },
   },
-  collections: [Admins, ApprovedMaterials, Media, Folders, Tags],
+  collections: [
+    Admins,
+    Users,
+    Institutions,
+    Subjects,
+    Topics,
+    Enrolments,
+    GuardianLinks,
+    Submissions,
+    ApprovedMaterials,
+    Media,
+    Folders,
+    Tags,
+  ],
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
