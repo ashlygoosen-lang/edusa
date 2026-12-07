@@ -1,0 +1,18 @@
+'use client'
+
+import {useState} from 'react'
+import type {getSport} from '../sport-data'
+
+type Sport=NonNullable<ReturnType<typeof getSport>>
+export default function SportExperience({sport}:{sport:Sport}){
+ const [tab,T]=useState('Skills'),[level,L]=useState('Beginner'),[done,D]=useState<string[]>([])
+ const tabs=['Skills','Training','Rules & safety','Assessment','AI Coach']
+ return <div className="mx-auto max-w-6xl px-5 py-7"><nav className="mb-5 flex flex-wrap gap-2">{tabs.map(t=><button className={`min-h-11 rounded-xl px-4 text-sm font-bold ${tab===t?'bg-[#142B4A] text-white':'border bg-white'}`} onClick={()=>T(t)} key={t}>{t}</button>)}</nav>
+ <section className="rounded-2xl border border-[#dce6ef] bg-white p-5 sm:p-8">
+ {tab==='Skills'&&<><h2 className="text-2xl font-extrabold">Skills curriculum</h2><div className="mt-4 grid gap-3 sm:grid-cols-2">{sport.skills.map(s=><label className="flex min-h-14 items-center gap-3 rounded-xl bg-[#EAF1F8] p-3" key={s}><input type="checkbox" checked={done.includes(s)} onChange={()=>D(v=>v.includes(s)?v.filter(x=>x!==s):[...v,s])}/><span className="capitalize">{s}</span></label>)}</div><p className="mt-3 text-sm">{done.length} of {sport.skills.length} learning goals reviewed this session.</p></>}
+ {tab==='Training'&&<><h2 className="text-2xl font-extrabold">Training pathway</h2><label className="my-4 block text-sm font-bold">Development level<select className="ml-2 min-h-11 rounded-lg border px-2" value={level} onChange={e=>L(e.target.value)}><option>Beginner</option><option>Intermediate</option><option>Advanced</option><option>Elite</option></select></label><ol className="grid gap-2"><li className="rounded-xl bg-[#EAF1F8] p-4"><strong>Session 1 · Technical:</strong> practise {sport.skills[0]} and {sport.skills[1]} at controlled speed.</li><li className="rounded-xl bg-[#EAF1F8] p-4"><strong>Session 2 · Physical:</strong> {sport.conditioning}.</li><li className="rounded-xl bg-[#EAF1F8] p-4"><strong>Session 3 · Applied:</strong> combine {sport.skills[2]} with a simple decision or target.</li></ol><p className="mt-3 text-sm">{level} template only. A qualified coach must set workload and progression.</p></>}
+ {tab==='Rules & safety'&&<><h2 className="text-2xl font-extrabold">Rules and safe participation</h2><dl className="mt-4 grid gap-3 sm:grid-cols-2"><div><dt className="font-bold">Objective</dt><dd>{sport.objective}.</dd></div><div><dt className="font-bold">Environment</dt><dd>{sport.setting}.</dd></div><div><dt className="font-bold">Equipment</dt><dd>{sport.equipment}.</dd></div><div><dt className="font-bold">Safety</dt><dd>{sport.safety}.</dd></div></dl><p className="mt-4 text-sm">Official federation and current rule edition must be verified before this section can teach competition rules.</p></>}
+ {tab==='Assessment'&&<><h2 className="text-2xl font-extrabold">Practical assessment</h2><p className="mt-3">{sport.assessment}.</p><label className="mt-4 flex min-h-11 items-center gap-3"><input type="checkbox"/>I completed this with safe supervision where required</label><p className="mt-3 text-sm">This self-check is not certification or talent identification.</p></>}
+ {tab==='AI Coach'&&<><h2 className="text-2xl font-extrabold">{sport.name} AI Coach</h2><p className="mt-3">The reviewed knowledge base for this sport has not been built. Use the Academy planner for a transparent sample pathway; it cannot assess injury, diagnose technique or replace a coach.</p><a className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-[#142B4A] px-4 font-bold text-white" href="/sports">Open pathway planner →</a></>}
+ </section></div>
+}

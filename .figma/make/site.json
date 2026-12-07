@@ -1,0 +1,10 @@
+{
+  "description": "Explore South African school grades, college and university modules, and vocational skills, with easy access to subjects, past exam papers, and answers.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

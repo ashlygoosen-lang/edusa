@@ -1,0 +1,80 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+@layer base {
+  html { font-family: Manrope, system-ui, sans-serif; }
+  button:not(:disabled) { cursor: pointer; }
+  :focus-visible { outline: 3px solid #ae7511; outline-offset: 3px; }
+}
+
+.figma-custom-code-fragment {
+  display: contents;
+}
+
+.figma-bypass-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 2147483647;
+  transform: translateY(-150%);
+  border-radius: 6px;
+  background: #111827;
+  color: #fff;
+  padding: 8px 12px;
+  font: 600 14px/1.2 system-ui, sans-serif;
+  text-decoration: none;
+}
+
+.figma-bypass-link:focus {
+  transform: translateY(0);
+}
+
+/* Website polish is scoped so the separate mobile app keeps its existing UI. */
+.edusa-web header { background-color: #142B4A; }
+.edusa-public-shell > header { background: #fff; color: #142B4A; border-color: #dce6ef; }
+.edusa-public-shell > header :is(a, span)[class*="#ffda83"],
+.edusa-public-shell > header span[class*="text-[#f4ca70]"] { color: #765719; }
+.edusa-public-shell > header span[class*="border-white"] { border-color: #dce6ef; }
+.edusa-public-shell > main > div > section:is(#about, [class*="bg-amber-100"], [class*="bg-[#102440]"]) {
+  background: #EAF1F8; color: #142B4A;
+}
+.edusa-public-shell > main > div > section :is(p, dt)[class*="text-amber-200"] { color: #765719; }
+.edusa-public-shell #about dl > div { background: #ffffffad; border-color: #dce6ef; }
+.edusa-web .edusa-hero { background: #EFF4FA; border: 1px solid #e0eaf4; border-radius: 1.75rem; margin-block-start: 1rem; width: calc(100% - 2rem); }
+.edusa-web > main { background-color: #F7F9FC; color: #34445A; }
+.edusa-web > main > section[class*="bg-gradient"] { background: #142B4A; }
+.edusa-web :is(h1,h2,h3) { text-wrap: balance; }
+.edusa-web .edusa-hero > div:last-child { grid-column: 1; padding: clamp(1rem, 3vw, 2.5rem) 0; }
+.edusa-web .edusa-hero h1 { color: #142B4A; font-size: clamp(2rem, 4vw, 3.75rem); }
+.edusa-web .edusa-hero h1 span { color: #142B4A; text-decoration: underline #D5AD55 .09em; text-underline-offset: .12em; }
+.edusa-web .edusa-hero > div:last-child > p:first-child { color: #59471d; }
+.edusa-web :where(main, header) :is(button, a)[class*="bg-[#f4ca70]"] { background-color: #D5AD55; color: #142B4A; }
+.edusa-web :where(main, header) :is(button, a)[class*="bg-[#f4ca70]"]:hover { background-color: #e4bf71; }
+.edusa-web :where(main) :is(button, section, article, aside)[class*="bg-[#102440]"] { background-color: #142B4A; }
+.edusa-web :where(main) :is(button, section, article, aside)[class*="bg-slate-100"] { background-color: #EAF1F8; }
+.edusa-web a:focus-visible, .edusa-web button:focus-visible, .edusa-web summary:focus-visible { outline-color: #a16c17; }
+.edusa-web details[open] > summary { color: inherit; }
+
+@keyframes edusa-enter {
+  from { opacity: .25; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes edusa-section-enter {
+  from { opacity: .58; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .edusa-web :is(button, a, summary) { transition: background-color .18s ease, color .18s ease, box-shadow .18s ease, transform .18s ease; }
+  .edusa-web button:not(:disabled):active { transform: translateY(1px); }
+  .edusa-web .edusa-hero > div:last-child > *, .edusa-web .edusa-hero-photo { animation: edusa-enter .74s cubic-bezier(.22,1,.36,1) both; }
+  .edusa-web nav details[open] > div { animation: edusa-enter .24s ease-out both; }
+  .edusa-web .edusa-hero h1 { animation-delay: .1s; }
+  .edusa-web .edusa-hero > div:last-child > p:nth-of-type(2) { animation-delay: .19s; }
+  .edusa-web .edusa-hero > div:last-child > p:nth-of-type(3) { animation-delay: .24s; }
+  .edusa-web .edusa-hero-photo, .edusa-web .edusa-hero > div:last-child > div { animation-delay: .3s; }
+  .edusa-web .edusa-arrived { animation: edusa-section-enter .54s ease-out; }
+  .edusa-web .edusa-arrived:focus-within { animation: none; }
+  @media (hover: hover) and (pointer: fine) {
+    .edusa-web button[class*="shadow-sm"]:hover { transform: translateY(-2px); box-shadow: 0 8px 22px #142b4a14; }
+  }
+}
