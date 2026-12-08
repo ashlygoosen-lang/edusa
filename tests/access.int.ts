@@ -4,6 +4,9 @@
  *
  *   PAYLOAD_CONFIG_PATH=tests/payload.local.config.ts npx tsx tests/access.int.ts
  *
+ * Against Postgres (the Railway configuration):
+ *   EDUSA_STANDALONE=1 DATABASE_URL=postgres://... PAYLOAD_SECRET=<32+ chars> npx tsx tests/access.int.ts
+ *
  * Every call uses overrideAccess:false with an explicit user, exactly as
  * user-facing code must, so these tests exercise the real access rules.
  */
@@ -11,11 +14,16 @@ import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { getPayload } from 'payload'
-import config from './payload.local.config'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
-fs.rmSync(path.join(dirname, '.tmp'), { recursive: true, force: true })
-fs.mkdirSync(path.join(dirname, '.tmp'), { recursive: true })
+// EDUSA_STANDALONE=1 (with DATABASE_URL, PAYLOAD_SECRET) tests the real standalone Postgres config;
+// otherwise a throwaway SQLite database is used.
+const standalone = process.env.EDUSA_STANDALONE === '1'
+if (!standalone) {
+  fs.rmSync(path.join(dirname, '.tmp'), { recursive: true, force: true })
+  fs.mkdirSync(path.join(dirname, '.tmp'), { recursive: true })
+}
+const config = standalone ? (await import('../src/payload.config')).default : (await import('./payload.local.config')).default
 
 let passed = 0
 let failed = 0

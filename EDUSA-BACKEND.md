@@ -29,6 +29,19 @@ Invariants that live in collection hooks (apply to every API caller, not just th
 
 Accounts hold name, email, role and institution only. No dates of birth, phone numbers, identity numbers or addresses. Learner accounts should use institution-issued email addresses.
 
+## Deploying on Railway (standalone mode)
+
+The default config is Figma-managed. For any other host set `EDUSA_STANDALONE=1`; nothing changes on Figma without it.
+
+1. Add a **PostgreSQL** service to the Railway project.
+2. On the app service set variables: `EDUSA_STANDALONE=1`, `DATABASE_URL` (reference the Postgres service, e.g. `${{Postgres.DATABASE_URL}}`), `PAYLOAD_SECRET` (32+ random characters, e.g. `openssl rand -hex 32`) and `NEXT_PUBLIC_SITE_URL` (your public URL). Set them before deploying: the build reads them.
+3. Generate a public domain (the service is unexposed by default).
+4. **Immediately** open `/admin` and create the first administrator. Until one exists, anyone who reaches that page first can claim it.
+
+Tables are created by the committed migration in `src/migrations`, which runs automatically on startup. After changing any collection run `pnpm payload migrate:create <name>` with the variables above and commit the result. Admins sign in with email and password (no Figma SSO in this mode).
+
+**Uploads are not durable here.** Media and Approved Materials files are written to the container disk, which Railway resets on every deploy. Attach a Railway volume or configure object storage (`@payloadcms/plugin-cloud-storage` is installed) before uploading anything you need to keep.
+
 ## Tests
 
 `tests/access.int.ts` runs 45 checks of the rules above against a throwaway SQLite database with the real collection definitions, always with `overrideAccess: false` and an explicit user.
@@ -38,7 +51,7 @@ pnpm add -D @payloadcms/db-sqlite tsx   # local only: Figma supplies the real da
 PAYLOAD_CONFIG_PATH=tests/payload.local.config.ts npx tsx tests/access.int.ts
 ```
 
-Do not commit that dev dependency to the Figma-managed project. `tests/` is excluded from the app typecheck for this reason.
+Do not commit that dev dependency to the Figma-managed project. To run the same suite on Postgres: `EDUSA_STANDALONE=1 DATABASE_URL=... PAYLOAD_SECRET=... npx tsx tests/access.int.ts`. `tests/` is excluded from the app typecheck for this reason.
 
 ## Not built yet (do before any real learner data)
 

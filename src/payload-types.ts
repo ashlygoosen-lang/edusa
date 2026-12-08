@@ -184,7 +184,7 @@ export interface Config {
     'payload-llm-instructions': PayloadLlmInstructionsSelect<false> | PayloadLlmInstructionsSelect<true>;
   };
   db: {
-    defaultIDType: number;
+    defaultIDType: string;
   };
   fallbackLocale: ('false' | 'none' | 'null') | false | null | 'en' | 'en'[];
   globals: {};
@@ -244,56 +244,22 @@ export interface UserAuthOperations {
  * via the `definition` "admins".
  */
 export interface Admin {
-  id: number;
-  createdBy?:
-    | ({
-        relationTo: 'admins';
-        value: number | Admin;
-      } | null)
-    | ({
-        relationTo: 'users';
-        value: number | User;
-      } | null);
-  updatedBy?:
-    | ({
-        relationTo: 'admins';
-        value: number | Admin;
-      } | null)
-    | ({
-        relationTo: 'users';
-        value: number | User;
-      } | null);
+  id: string;
+  figmaHandle?: string | null;
+  figmaImageUrl?: string | null;
+  userGroups?: string[] | null;
+  makePermission?: ('view' | 'edit') | null;
+  email?: string | null;
+  createdBy?: {
+    relationTo: 'admins';
+    value: string | Admin;
+  } | null;
+  updatedBy?: {
+    relationTo: 'admins';
+    value: string | Admin;
+  } | null;
   updatedAt: string;
   createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-        refreshCount?: number | null;
-        refreshedAt?: string | null;
-        label?: string | null;
-        type?: string | null;
-        metadata?:
-          | {
-              [k: string]: unknown;
-            }
-          | unknown[]
-          | string
-          | number
-          | boolean
-          | null;
-      }[]
-    | null;
-  password?: string | null;
   collection: 'admins';
 }
 /**
@@ -301,30 +267,30 @@ export interface Admin {
  * via the `definition` "users".
  */
 export interface User {
-  id: number;
+  id: string;
   name: string;
   role: 'learner' | 'guardian' | 'teacher';
   /**
    * Required for learners and teachers. Guardians are linked through Guardian Links.
    */
-  institution?: (number | null) | Institution;
+  institution?: (string | null) | Institution;
   createdBy?:
     | ({
         relationTo: 'admins';
-        value: number | Admin;
+        value: string | Admin;
       } | null)
     | ({
         relationTo: 'users';
-        value: number | User;
+        value: string | User;
       } | null);
   updatedBy?:
     | ({
         relationTo: 'admins';
-        value: number | Admin;
+        value: string | Admin;
       } | null)
     | ({
         relationTo: 'users';
-        value: number | User;
+        value: string | User;
       } | null);
   updatedAt: string;
   createdAt: string;
@@ -364,7 +330,7 @@ export interface User {
  * via the `definition` "institutions".
  */
 export interface Institution {
-  id: number;
+  id: string;
   name: string;
   slug: string;
   province:
@@ -385,20 +351,20 @@ export interface Institution {
   createdBy?:
     | ({
         relationTo: 'admins';
-        value: number | Admin;
+        value: string | Admin;
       } | null)
     | ({
         relationTo: 'users';
-        value: number | User;
+        value: string | User;
       } | null);
   updatedBy?:
     | ({
         relationTo: 'admins';
-        value: number | Admin;
+        value: string | Admin;
       } | null)
     | ({
         relationTo: 'users';
-        value: number | User;
+        value: string | User;
       } | null);
   updatedAt: string;
   createdAt: string;
@@ -408,7 +374,7 @@ export interface Institution {
  * via the `definition` "subjects".
  */
 export interface Subject {
-  id: number;
+  id: string;
   name: string;
   slug: string;
   description?: string | null;
@@ -432,20 +398,20 @@ export interface Subject {
   createdBy?:
     | ({
         relationTo: 'admins';
-        value: number | Admin;
+        value: string | Admin;
       } | null)
     | ({
         relationTo: 'users';
-        value: number | User;
+        value: string | User;
       } | null);
   updatedBy?:
     | ({
         relationTo: 'admins';
-        value: number | Admin;
+        value: string | Admin;
       } | null)
     | ({
         relationTo: 'users';
-        value: number | User;
+        value: string | User;
       } | null);
   updatedAt: string;
   createdAt: string;
@@ -455,10 +421,10 @@ export interface Subject {
  * via the `definition` "topics".
  */
 export interface Topic {
-  id: number;
+  id: string;
   title: string;
   slug: string;
-  subject: number | Subject;
+  subject: string | Subject;
   gradeLevel:
     | 'Grade R'
     | 'Grade 1'
@@ -492,32 +458,32 @@ export interface Topic {
         id?: string | null;
       }[]
     | null;
-  video?: (number | null) | Media;
+  video?: (string | null) | Media;
   /**
    * Reviewed sources this topic is based on.
    */
-  sourceMaterials?: (number | ApprovedMaterial)[] | null;
+  sourceMaterials?: (string | ApprovedMaterial)[] | null;
   /**
    * Set automatically for teacher-authored drafts.
    */
-  owner?: (number | null) | User;
+  owner?: (string | null) | User;
   createdBy?:
     | ({
         relationTo: 'admins';
-        value: number | Admin;
+        value: string | Admin;
       } | null)
     | ({
         relationTo: 'users';
-        value: number | User;
+        value: string | User;
       } | null);
   updatedBy?:
     | ({
         relationTo: 'admins';
-        value: number | Admin;
+        value: string | Admin;
       } | null)
     | ({
         relationTo: 'users';
-        value: number | User;
+        value: string | User;
       } | null);
   updatedAt: string;
   createdAt: string;
@@ -528,27 +494,27 @@ export interface Topic {
  * via the `definition` "media".
  */
 export interface Media {
-  id: number;
+  id: string;
   alt: string;
-  _h_folders?: (number | null) | Folder;
-  _h_tags?: (number | Tag)[] | null;
+  _h_folders?: (string | null) | Folder;
+  _h_tags?: (string | Tag)[] | null;
   createdBy?:
     | ({
         relationTo: 'admins';
-        value: number | Admin;
+        value: string | Admin;
       } | null)
     | ({
         relationTo: 'users';
-        value: number | User;
+        value: string | User;
       } | null);
   updatedBy?:
     | ({
         relationTo: 'admins';
-        value: number | Admin;
+        value: string | Admin;
       } | null)
     | ({
         relationTo: 'users';
-        value: number | User;
+        value: string | User;
       } | null);
   updatedAt: string;
   createdAt: string;
@@ -580,26 +546,26 @@ export interface Media {
  * via the `definition` "folders".
  */
 export interface Folder {
-  id: number;
-  _h_folders?: (number | null) | Folder;
+  id: string;
+  _h_folders?: (string | null) | Folder;
   name: string;
   createdBy?:
     | ({
         relationTo: 'admins';
-        value: number | Admin;
+        value: string | Admin;
       } | null)
     | ({
         relationTo: 'users';
-        value: number | User;
+        value: string | User;
       } | null);
   updatedBy?:
     | ({
         relationTo: 'admins';
-        value: number | Admin;
+        value: string | Admin;
       } | null)
     | ({
         relationTo: 'users';
-        value: number | User;
+        value: string | User;
       } | null);
   updatedAt: string;
   createdAt: string;
@@ -611,26 +577,26 @@ export interface Folder {
  * via the `definition` "tags".
  */
 export interface Tag {
-  id: number;
-  _h_tags?: (number | null) | Tag;
+  id: string;
+  _h_tags?: (string | null) | Tag;
   name: string;
   createdBy?:
     | ({
         relationTo: 'admins';
-        value: number | Admin;
+        value: string | Admin;
       } | null)
     | ({
         relationTo: 'users';
-        value: number | User;
+        value: string | User;
       } | null);
   updatedBy?:
     | ({
         relationTo: 'admins';
-        value: number | Admin;
+        value: string | Admin;
       } | null)
     | ({
         relationTo: 'users';
-        value: number | User;
+        value: string | User;
       } | null);
   updatedAt: string;
   createdAt: string;
@@ -642,7 +608,7 @@ export interface Tag {
  * via the `definition` "approved-materials".
  */
 export interface ApprovedMaterial {
-  id: number;
+  id: string;
   title: string;
   slug: string;
   country: string;
@@ -663,7 +629,7 @@ export interface ApprovedMaterial {
   sourceURL?: string | null;
   rightsBasis: 'Owned by EduSA' | 'Licensed' | 'Open licence' | 'Public official source' | 'Permission pending';
   rightsNotes: string;
-  file?: (number | null) | Media;
+  file?: (string | null) | Media;
   reviewNotes: string;
   reviewedBy: string;
   reviewedAt: string;
@@ -674,20 +640,20 @@ export interface ApprovedMaterial {
   createdBy?:
     | ({
         relationTo: 'admins';
-        value: number | Admin;
+        value: string | Admin;
       } | null)
     | ({
         relationTo: 'users';
-        value: number | User;
+        value: string | User;
       } | null);
   updatedBy?:
     | ({
         relationTo: 'admins';
-        value: number | Admin;
+        value: string | Admin;
       } | null)
     | ({
         relationTo: 'users';
-        value: number | User;
+        value: string | User;
       } | null);
   updatedAt: string;
   createdAt: string;
@@ -698,9 +664,9 @@ export interface ApprovedMaterial {
  * via the `definition` "enrolments".
  */
 export interface Enrolment {
-  id: number;
-  learner: number | User;
-  institution: number | Institution;
+  id: string;
+  learner: string | User;
+  institution: string | Institution;
   gradeLevel:
     | 'Grade R'
     | 'Grade 1'
@@ -717,25 +683,25 @@ export interface Enrolment {
     | 'Grade 12';
   academicYear: number;
   status: 'pending' | 'active' | 'withdrawn' | 'completed';
-  approvedBy?: (number | null) | Admin;
+  approvedBy?: (string | null) | Admin;
   approvedAt?: string | null;
   createdBy?:
     | ({
         relationTo: 'admins';
-        value: number | Admin;
+        value: string | Admin;
       } | null)
     | ({
         relationTo: 'users';
-        value: number | User;
+        value: string | User;
       } | null);
   updatedBy?:
     | ({
         relationTo: 'admins';
-        value: number | Admin;
+        value: string | Admin;
       } | null)
     | ({
         relationTo: 'users';
-        value: number | User;
+        value: string | User;
       } | null);
   updatedAt: string;
   createdAt: string;
@@ -747,32 +713,32 @@ export interface Enrolment {
  * via the `definition` "guardian-links".
  */
 export interface GuardianLink {
-  id: number;
-  guardian: number | User;
-  learner: number | User;
+  id: string;
+  guardian: string | User;
+  learner: string | User;
   relationship: 'Parent' | 'Legal guardian' | 'Caregiver';
   consentStatus: 'pending' | 'granted' | 'withdrawn';
   consentRecordedAt?: string | null;
   consentWithdrawnAt?: string | null;
-  verifiedBy?: (number | null) | Admin;
+  verifiedBy?: (string | null) | Admin;
   verifiedAt?: string | null;
   createdBy?:
     | ({
         relationTo: 'admins';
-        value: number | Admin;
+        value: string | Admin;
       } | null)
     | ({
         relationTo: 'users';
-        value: number | User;
+        value: string | User;
       } | null);
   updatedBy?:
     | ({
         relationTo: 'admins';
-        value: number | Admin;
+        value: string | Admin;
       } | null)
     | ({
         relationTo: 'users';
-        value: number | User;
+        value: string | User;
       } | null);
   updatedAt: string;
   createdAt: string;
@@ -784,8 +750,8 @@ export interface GuardianLink {
  * via the `definition` "submissions".
  */
 export interface Submission {
-  id: number;
-  topic: number | Topic;
+  id: string;
+  topic: string | Topic;
   answers?:
     | {
         activityIndex: number;
@@ -793,9 +759,9 @@ export interface Submission {
         id?: string | null;
       }[]
     | null;
-  learner?: (number | null) | User;
-  enrolment?: (number | null) | Enrolment;
-  institution?: (number | null) | Institution;
+  learner?: (string | null) | User;
+  enrolment?: (string | null) | Enrolment;
+  institution?: (string | null) | Institution;
   status?: ('submitted' | 'marked') | null;
   submittedAt?: string | null;
   marks?: number | null;
@@ -806,20 +772,20 @@ export interface Submission {
   createdBy?:
     | ({
         relationTo: 'admins';
-        value: number | Admin;
+        value: string | Admin;
       } | null)
     | ({
         relationTo: 'users';
-        value: number | User;
+        value: string | User;
       } | null);
   updatedBy?:
     | ({
         relationTo: 'admins';
-        value: number | Admin;
+        value: string | Admin;
       } | null)
     | ({
         relationTo: 'users';
-        value: number | User;
+        value: string | User;
       } | null);
   updatedAt: string;
   createdAt: string;
@@ -829,7 +795,7 @@ export interface Submission {
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
-  id: number;
+  id: string;
   key: string;
   data:
     | {
@@ -846,65 +812,65 @@ export interface PayloadKv {
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
-  id: number;
+  id: string;
   document?:
     | ({
         relationTo: 'admins';
-        value: number | Admin;
+        value: string | Admin;
       } | null)
     | ({
         relationTo: 'users';
-        value: number | User;
+        value: string | User;
       } | null)
     | ({
         relationTo: 'institutions';
-        value: number | Institution;
+        value: string | Institution;
       } | null)
     | ({
         relationTo: 'subjects';
-        value: number | Subject;
+        value: string | Subject;
       } | null)
     | ({
         relationTo: 'topics';
-        value: number | Topic;
+        value: string | Topic;
       } | null)
     | ({
         relationTo: 'enrolments';
-        value: number | Enrolment;
+        value: string | Enrolment;
       } | null)
     | ({
         relationTo: 'guardian-links';
-        value: number | GuardianLink;
+        value: string | GuardianLink;
       } | null)
     | ({
         relationTo: 'submissions';
-        value: number | Submission;
+        value: string | Submission;
       } | null)
     | ({
         relationTo: 'approved-materials';
-        value: number | ApprovedMaterial;
+        value: string | ApprovedMaterial;
       } | null)
     | ({
         relationTo: 'media';
-        value: number | Media;
+        value: string | Media;
       } | null)
     | ({
         relationTo: 'folders';
-        value: number | Folder;
+        value: string | Folder;
       } | null)
     | ({
         relationTo: 'tags';
-        value: number | Tag;
+        value: string | Tag;
       } | null);
   globalSlug?: string | null;
   user:
     | {
         relationTo: 'admins';
-        value: number | Admin;
+        value: string | Admin;
       }
     | {
         relationTo: 'users';
-        value: number | User;
+        value: string | User;
       };
   updatedAt: string;
   createdAt: string;
@@ -914,15 +880,15 @@ export interface PayloadLockedDocument {
  * via the `definition` "payload-preferences".
  */
 export interface PayloadPreference {
-  id: number;
+  id: string;
   user:
     | {
         relationTo: 'admins';
-        value: number | Admin;
+        value: string | Admin;
       }
     | {
         relationTo: 'users';
-        value: number | User;
+        value: string | User;
       };
   key?: string | null;
   value?:
@@ -942,7 +908,7 @@ export interface PayloadPreference {
  * via the `definition` "payload-migrations".
  */
 export interface PayloadMigration {
-  id: number;
+  id: string;
   name?: string | null;
   batch?: number | null;
   updatedAt: string;
@@ -962,20 +928,20 @@ export interface PayloadLlmInstruction {
   createdBy?:
     | ({
         relationTo: 'admins';
-        value: number | Admin;
+        value: string | Admin;
       } | null)
     | ({
         relationTo: 'users';
-        value: number | User;
+        value: string | User;
       } | null);
   updatedBy?:
     | ({
         relationTo: 'admins';
-        value: number | Admin;
+        value: string | Admin;
       } | null)
     | ({
         relationTo: 'users';
-        value: number | User;
+        value: string | User;
       } | null);
   updatedAt: string;
   createdAt: string;
