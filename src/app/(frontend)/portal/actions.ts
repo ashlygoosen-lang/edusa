@@ -3,7 +3,7 @@
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import type { Topic } from '@/payload-types'
-import { back, errorText, requireRole } from '@/lib/portal'
+import { back, errorText, getSession, requireRole } from '@/lib/portal'
 import { getPayloadClient } from '@/lib/payload'
 
 const text = (data: FormData, key: string) => String(data.get(key) ?? '').trim()
@@ -140,4 +140,25 @@ export async function withdrawConsent(data: FormData) {
     failure = errorText(error)
   }
   redirect(failure ? back('/portal/guardian', 'error', failure) : back('/portal/guardian', 'ok', 'Consent withdrawn. Access to this learner’s records has been removed.'))
+}
+
+export async function changePassword(data: FormData) {
+  const { payload, user } = await getSession()
+  if (!user) redirect('/portal/login')
+  const page = '/portal/account'
+  const current = String(data.get('current') ?? '')
+  const next = String(data.get('next') ?? '')
+  if (next.length < 10) redirect(back(page, 'error', 'Use at least 10 characters for the new password.'))
+  if (next !== String(data.get('confirm') ?? '')) redirect(back(page, 'error', 'The new passwords do not match.'))
+  if (next === current) redirect(back(page, 'error', 'Choose a password you have not used before.'))
+
+  let failure = ''
+  try {
+    // Re-check the current password so a borrowed, signed-in device cannot change it.
+    await payload.login({ collection: 'users', data: { email: user.email, password: current } })
+    await payload.update({ collection: 'users', id: user.id, data: { password: next }, user, overrideAccess: false })
+  } catch (error) {
+    failure = (error as { status?: number })?.status === 401 ? 'Your current password is incorrect.' : errorText(error)
+  }
+  redirect(failure ? back(page, 'error', failure) : back(page, 'ok', 'Password changed.'))
 }

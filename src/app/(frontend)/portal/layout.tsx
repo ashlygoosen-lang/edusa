@@ -21,9 +21,9 @@ export default async function PortalLayout({ children }: { children: ReactNode }
             </Link>
             {user ? (
               <>
-                <span className="hidden sm:inline">
-                  {user.name} · <span className="capitalize">{user.role}</span>
-                </span>
+                <Link href="/portal/account" className="inline-flex min-h-11 items-center px-2 hover:underline">
+                  {user.name} · <span className="ml-1 capitalize">{user.role}</span>
+                </Link>
                 <form action={logout}>
                   <button className={`${outline} !border-white !text-white hover:!bg-white/10`}>Sign out</button>
                 </form>

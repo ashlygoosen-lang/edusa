@@ -205,6 +205,56 @@ with sync_playwright() as p:
 
     check("sign out ends the session", signout)
 
+    print("\nClass list, account, site link")
+
+    def site_link():
+        pg.goto(f"{BASE}/")
+        link = pg.get_by_role("link", name="Portal sign-in")
+        expect(link).to_be_visible()
+        assert link.get_attribute("href") == "/portal"
+
+    check("main site links to the portal", site_link)
+
+    def class_list():
+        tc.goto(f"{BASE}/portal/teacher/learners")
+        row = tc.get_by_role("row", name=re.compile("Thandi"))
+        expect(row).to_contain_text("Grade 12")
+        expect(row).to_contain_text("1")
+        expect(tc.get_by_role("row", name=re.compile("Sipho"))).to_contain_text("Grade 8")
+        assert "Mr Nel" not in tc.inner_text("body")
+
+    check("teacher sees own learners with progress", class_list)
+
+    def password():
+        a = login(browser, "thandi@edusa.test")
+        a.wait_for_url(re.compile(r"/portal/learner"))
+        a.goto(f"{BASE}/portal/account")
+
+        def submit(cur, new, conf):
+            a.get_by_label("Current password").fill(cur)
+            a.get_by_label(re.compile("^New password")).fill(new)
+            a.get_by_label("Repeat new password").fill(conf)
+            a.get_by_role("button", name="Change password").click()
+
+        # browser-side minlength would stop short passwords before the server; remove it to test the server
+        for name in (re.compile("^New password"), "Repeat new password"):
+            a.get_by_label(name).evaluate("e => e.removeAttribute('minlength')")
+        submit(PW, "short", "short")
+        expect(a.locator("main [role=alert]")).to_contain_text("at least 10")
+        submit(PW, "A-brand-new-pass1", "A-different-pass1")
+        expect(a.locator("main [role=alert]")).to_contain_text("do not match")
+        submit("not-my-password", "A-brand-new-pass1", "A-brand-new-pass1")
+        expect(a.locator("main [role=alert]")).to_contain_text("current password is incorrect")
+        submit(PW, "A-brand-new-pass1", "A-brand-new-pass1")
+        expect(a.locator("main [role=status]")).to_contain_text("Password changed")
+
+        old = login(browser, "thandi@edusa.test", PW)
+        expect(old.locator("main [role=alert]")).to_contain_text("Incorrect email or password")
+        new = login(browser, "thandi@edusa.test", "A-brand-new-pass1")
+        new.wait_for_url(re.compile(r"/portal/learner"))
+
+    check("password change validates, saves, and replaces the old password", password)
+
     browser.close()
 
 print(f"\n{passed} passed, {failed} failed")

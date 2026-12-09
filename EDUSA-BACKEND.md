@@ -40,11 +40,13 @@ Accounts hold name, email, role and institution only. No dates of birth, phone n
 | `/portal/teacher` | Teacher | Marking queue for their institution, own draft topics. |
 | `/portal/teacher/submissions/[id]` | Teacher | Learner answers, marking guide, marks and feedback. |
 | `/portal/teacher/topics/new` | Teacher | Draft a topic for administrator review. |
+| `/portal/teacher/learners` | Teacher | Learners at their institution with grade and submitted/marked counts. |
+| `/portal/account` | Any signed-in account | Profile details and change password (current password re-checked). |
 | `/portal/guardian` | Guardian | Linked learners, enrolment and results while consent is granted; withdraw consent. |
 
 Every screen reads and writes through Payload with access control on and the signed-in user, so the rules in this file apply exactly as tested. Wrong-role visits are redirected. The portal is `noindex`.
 
-`tests/portal.e2e.py` drives these screens in a real browser (15 checks). Locally: start Postgres, run `tests/seed.ts` (demo data, **local only**, known passwords), start `next dev`, then run the script with the app URL. Needs Playwright with Chromium.
+`tests/portal.e2e.py` drives these screens in a real browser (18 checks, including the sign-in link on the main site). Locally: start Postgres, run `tests/seed.ts` (demo data, **local only**, known passwords), start `next dev`, then run the script with the app URL. Needs Playwright with Chromium.
 
 Sign-out clears the cookie; the 8-hour token is otherwise stateless, so it is not revoked server-side.
 
@@ -74,10 +76,10 @@ Do not commit that dev dependency to the Figma-managed project. To run the same 
 
 ## Not built yet (do before any real learner data)
 
-- **Older pages still on demonstration data.** The website, Academy, Matric pilot and sports pages keep their built-in content and browser-memory state; only `/curriculum` and `/portal/*` read the backend. There is no link to the portal from the main site header yet.
+- **Older pages still on demonstration data.** The website, Academy, Matric pilot and sports pages keep their built-in content and browser-memory state; only `/curriculum` and `/portal/*` read the backend.  The main site header links to the portal ("Portal sign-in"); its older demo Login is unchanged.
 - **Verified onboarding:** identity checks and guardian consent capture (withdrawal exists in the portal; granting is still an administrator action in the CMS).
-- **Password reset and change screens, email delivery (no email adapter is configured), accessibility audit with assistive tech.**
-- **Portal features not built:** topic editing after publishing, resubmission, notifications, messaging, class lists and progress charts.
+- **Forgotten-password reset and any email delivery (no email adapter is configured; signed-in password change exists), and an accessibility audit with assistive technology.**
+- **Portal features not built:** topic editing after publishing, resubmission, notifications, messaging, progress charts (a simple class list exists).
 - **Audit log, retention and deletion policy, rate limiting, notifications, protected file storage, live classes.**
 - Institution-level administrators, cohorts and timetables.
 - A legal review against POPIA and child-protection rules (see `EDUSA-AI-LAB.md`).

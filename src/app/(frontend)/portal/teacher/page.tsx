@@ -25,6 +25,12 @@ export default async function TeacherHome({ searchParams }: { searchParams: Prom
       <PageTitle title={`Welcome, ${user.name}`} intro="Mark your learners’ work and draft new topics for review." />
       <Notice error={error} ok={ok} />
 
+      <p className="mb-6">
+        <Link href="/portal/teacher/learners" className={outline}>
+          View my learners
+        </Link>
+      </p>
+
       <section aria-labelledby="queue" className="mb-8">
         <h2 id="queue" className="mb-3 text-lg font-extrabold text-[#142B4A]">
           Work to mark

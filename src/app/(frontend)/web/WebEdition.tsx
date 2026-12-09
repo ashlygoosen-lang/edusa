@@ -71,7 +71,7 @@ export default function WebEdition(){
         <a className={`${navItem} text-[#ffda83]`} href="/academy">Africa Development Academy</a>
         <SportsMenu/>
       </nav>}
-      <a className={`${outline} text-[#ffda83] hover:bg-white/10`} href="/mobile">Mobile app ↗</a>
+      <a className={`${outline} text-[#ffda83] hover:bg-white/10`} href="/portal">Portal sign-in</a><a className={`${outline} text-[#ffda83] hover:bg-white/10`} href="/mobile">Mobile app ↗</a>
       <div className="flex flex-wrap items-center gap-2">{session?<><button className={gold} onClick={()=>go('Dashboard')}>Dashboard</button><button className="min-h-11 px-2 text-sm font-bold" onClick={()=>{H(false);A([]);B(false);D([]);G('');M('');go('Public')}}>Exit demo</button></>:<><button className="min-h-11 px-2 text-sm font-bold" onClick={()=>go('Login')}>Login</button><button className={gold} onClick={()=>go('Register')}>Get started</button></>}</div>
     </div></header>
     {screen==='Grade guide'?<GradeGuide level={level} back={()=>go('Public')} classroom={()=>go('Workspace')} subject={s=>{U(s);T('');go('Workspace')}}/>:screen==='Public'?<main>
