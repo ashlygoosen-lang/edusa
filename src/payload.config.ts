@@ -80,6 +80,9 @@ async function buildStandaloneConfig() {
   if (!connectionString) throw new Error('DATABASE_URL is required.')
   return buildConfig({
     ...shared,
+    // Types are generated deliberately (pnpm payload generate:types), never as a side effect of
+    // starting the app, which would overwrite the committed string-ID types.
+    typescript: { ...shared.typescript, autoGenerate: false },
     secret,
     // uuid keeps IDs as strings, matching src/payload-types.ts.
     // In production Payload does not push the schema; the committed migrations create it on startup.

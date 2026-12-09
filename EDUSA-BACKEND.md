@@ -29,6 +29,25 @@ Invariants that live in collection hooks (apply to every API caller, not just th
 
 Accounts hold name, email, role and institution only. No dates of birth, phone numbers, identity numbers or addresses. Learner accounts should use institution-issued email addresses.
 
+## Portal (frontend wired to the backend)
+
+| Route | Who | What |
+| --- | --- | --- |
+| `/curriculum` | Public | Published topics by subject and grade. No drafts, no marking guides. |
+| `/portal/login` | Everyone | Email and password sign-in for app accounts. Generic error on failure. |
+| `/portal/learner` | Learner | Own enrolment, topics for the grade they are actively enrolled in, results. |
+| `/portal/learner/topics/[id]` | Learner | Lesson, activities, one-time submission, marks and feedback. |
+| `/portal/teacher` | Teacher | Marking queue for their institution, own draft topics. |
+| `/portal/teacher/submissions/[id]` | Teacher | Learner answers, marking guide, marks and feedback. |
+| `/portal/teacher/topics/new` | Teacher | Draft a topic for administrator review. |
+| `/portal/guardian` | Guardian | Linked learners, enrolment and results while consent is granted; withdraw consent. |
+
+Every screen reads and writes through Payload with access control on and the signed-in user, so the rules in this file apply exactly as tested. Wrong-role visits are redirected. The portal is `noindex`.
+
+`tests/portal.e2e.py` drives these screens in a real browser (15 checks). Locally: start Postgres, run `tests/seed.ts` (demo data, **local only**, known passwords), start `next dev`, then run the script with the app URL. Needs Playwright with Chromium.
+
+Sign-out clears the cookie; the 8-hour token is otherwise stateless, so it is not revoked server-side.
+
 ## Deploying on Railway (standalone mode)
 
 The default config is Figma-managed. For any other host set `EDUSA_STANDALONE=1`; nothing changes on Figma without it.
@@ -55,9 +74,10 @@ Do not commit that dev dependency to the Figma-managed project. To run the same 
 
 ## Not built yet (do before any real learner data)
 
-- **Frontend wiring.** The website, Academy, Matric pilot and sports pages still use their built-in demonstration data and browser-memory state. Public curriculum pages and learner/teacher/guardian screens should read these collections. Add cached reads with `revalidatePath`/tag hooks on `topics` and `subjects` when you do.
-- **App login UI and sessions** for `users` (collection auth is configured with lockout and an 8-hour token; there is no login screen).
-- **Verified onboarding:** identity checks, guardian consent capture and a consent-withdrawal screen.
+- **Older pages still on demonstration data.** The website, Academy, Matric pilot and sports pages keep their built-in content and browser-memory state; only `/curriculum` and `/portal/*` read the backend. There is no link to the portal from the main site header yet.
+- **Verified onboarding:** identity checks and guardian consent capture (withdrawal exists in the portal; granting is still an administrator action in the CMS).
+- **Password reset and change screens, email delivery (no email adapter is configured), accessibility audit with assistive tech.**
+- **Portal features not built:** topic editing after publishing, resubmission, notifications, messaging, class lists and progress charts.
 - **Audit log, retention and deletion policy, rate limiting, notifications, protected file storage, live classes.**
 - Institution-level administrators, cohorts and timetables.
 - A legal review against POPIA and child-protection rules (see `EDUSA-AI-LAB.md`).
